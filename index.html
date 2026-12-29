@@ -12,7 +12,39 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calc. Juros">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+/* Tema: claro, escuro ou automático (segue o equipamento). A escolha fica guardada. */
+(function () {
+    var CHAVE = 'calculadora-tema', escolha = 'auto';
+    var sistema = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    try { escolha = localStorage.getItem(CHAVE) || 'auto'; } catch (e) {}
+    function aplicar() {
+        var escuro = escolha === 'escuro' || (escolha === 'auto' && sistema && sistema.matches);
+        document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
+        document.querySelectorAll('[data-escolha-tema]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-escolha-tema') === escolha); });
+    }
+    aplicar();
+    if (sistema && sistema.addEventListener) sistema.addEventListener('change', aplicar);
+    document.addEventListener('DOMContentLoaded', function () {
+        aplicar();
+        document.querySelectorAll('[data-escolha-tema]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                escolha = b.getAttribute('data-escolha-tema');
+                try { localStorage.setItem(CHAVE, escolha); } catch (e) {}
+                aplicar();
+            });
+        });
+    });
+})();
+</script>
 <style>
+/* Cores das superfícies: tema claro */
+:root {
+    color-scheme: light;
+    --sup: #fff; --campo: #f8fafc; --hover: #f1f5f9; --trilho: #e2e8f0; --exemplo: #d3dbe6;
+    --aviso-f: #fffbeb; --aviso-h: #fef3c7; --erro-f: #fef2f2; --erro-a: #fee2e2; --erro-t: #b91c1c;
+}
+body { --cor-txt: var(--cor); }
 :root {
     --azul: #1e40af; --azul-claro: #dbeafe; --verde: #047857; --verde-claro: #d1fae5;
     --cor: var(--azul); --cor-clara: var(--azul-claro);
@@ -33,10 +65,10 @@ header h1 { margin: 0; font-size: 1.15rem; line-height: 1.15; font-weight: 800; 
 header p { margin: 2px 0 0; font-size: .8rem; color: var(--suave); }
 header .tit { flex: 1 1 auto; min-width: 0; }
 header .logo { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; }
-header h1 .mob { white-space: nowrap; color: var(--cor); }
+header h1 .mob { white-space: nowrap; color: var(--cor-txt); }
 
 /* Escolha TANB / Juros compostos */
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: #e2e8f0; border-radius: 18px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: var(--trilho); border-radius: 18px; }
 .seg button {
     min-height: 58px; border: 0; border-radius: 13px; background: transparent; color: var(--suave);
     font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer; line-height: 1.15;
@@ -44,23 +76,23 @@ header h1 .mob { white-space: nowrap; color: var(--cor); }
 .seg button small { display: block; font-size: .72rem; font-weight: 600; opacity: .85; }
 .seg button[aria-checked="true"] { background: var(--cor); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
 
-.card { background: #fff; border-radius: 20px; padding: 16px; margin-top: 14px; box-shadow: 0 2px 10px rgba(15,23,42,.07); }
+.card { background: var(--sup); border-radius: 20px; padding: 16px; margin-top: 14px; box-shadow: 0 2px 10px rgba(15,23,42,.07); }
 
 /* Campos grandes */
 .campo label { display: block; margin: 0 0 4px 2px; font-size: .95rem; font-weight: 700; color: var(--suave); }
 .campo .caixa { position: relative; }
 .campo input {
     width: 100%; height: 66px; padding: 0 52px 0 16px; border: 2px solid var(--borda); border-radius: 14px;
-    background: #f8fafc; color: var(--texto); font: inherit; font-size: 1.9rem; font-weight: 800;
+    background: var(--campo); color: var(--texto); font: inherit; font-size: 1.9rem; font-weight: 800;
     font-variant-numeric: tabular-nums; outline: none;
 }
-.campo input:focus { border-color: var(--cor); background: #fff; box-shadow: 0 0 0 4px var(--cor-clara); }
-.campo input.erro { border-color: #dc2626; background: #fef2f2; }
+.campo input:focus { border-color: var(--cor-txt); background: var(--sup); box-shadow: 0 0 0 4px var(--cor-clara); }
+.campo input.erro { border-color: #dc2626; background: var(--erro-f); }
 .campo .un { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; font-weight: 800; color: var(--suave); pointer-events: none; }
 .linhad { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .campo .dt {
     display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 60px; margin: 0; padding: 5px 8px 3px 12px;
-    border: 2px solid var(--borda); border-radius: 12px; background: #f8fafc;
+    border: 2px solid var(--borda); border-radius: 12px; background: var(--campo);
     font-size: .75rem; font-weight: 700; line-height: 1.2; color: var(--suave);
 }
 .dt span { flex: 0 0 auto; }
@@ -69,9 +101,9 @@ header h1 .mob { white-space: nowrap; color: var(--cor); }
     font: inherit; font-size: .9rem; font-weight: 800; color: var(--texto); text-align: left; outline: none; box-shadow: none;
 }
 .dt input[type="date"]::-webkit-calendar-picker-indicator { margin: 0; padding: 0 0 0 2px; width: 16px; }
-.campo .dt:focus-within { border-color: var(--cor); background: #fff; box-shadow: 0 0 0 3px var(--cor-clara); }
-.linha2 .campo.usa input, .campo .dt.usa { border-color: var(--cor); background: #fff; box-shadow: 0 0 0 3px var(--cor-clara); }
-.campo .dt.erro { border-color: #dc2626; background: #fef2f2; }
+.campo .dt:focus-within { border-color: var(--cor-txt); background: var(--sup); box-shadow: 0 0 0 3px var(--cor-clara); }
+.linha2 .campo.usa input, .campo .dt.usa { border-color: var(--cor-txt); background: var(--sup); box-shadow: 0 0 0 3px var(--cor-clara); }
+.campo .dt.erro { border-color: #dc2626; background: var(--erro-f); }
 /* Montante | Taxa anual | Dias na mesma linha */
 .linha2 { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 8px; }
 .linha2 .campo { min-width: 0; }
@@ -81,10 +113,10 @@ header h1 .mob { white-space: nowrap; color: var(--cor); }
 .linha2 .campo input.l2 { font-size: clamp(.8rem, 3.8vw, 1.05rem); }
 .linha2 .campo input#dias { padding-right: 9px; }
 .linha2 .campo .un { right: 7px; font-size: 1rem; }
-.linha2 .campo.cheio input { border-color: var(--cor); background: #fff; box-shadow: 0 0 0 3px var(--cor-clara); }
-.linha2 .campo.falta input { border-color: #d97706; background: #fffbeb; box-shadow: 0 0 0 3px #fef3c7; }
-.linha2 .campo.falta input:focus { border-color: var(--cor); background: #fff; box-shadow: 0 0 0 4px var(--cor-clara); }
-.linha2 .campo input.erro { border-color: #dc2626; background: #fef2f2; box-shadow: none; }
+.linha2 .campo.cheio input { border-color: var(--cor-txt); background: var(--sup); box-shadow: 0 0 0 3px var(--cor-clara); }
+.linha2 .campo.falta input { border-color: #d97706; background: var(--aviso-f); box-shadow: 0 0 0 3px #fef3c7; }
+.linha2 .campo.falta input:focus { border-color: var(--cor-txt); background: var(--sup); box-shadow: 0 0 0 4px var(--cor-clara); }
+.linha2 .campo input.erro { border-color: #dc2626; background: var(--erro-f); box-shadow: none; }
 .linha2 .campo.falta .caixa::after {
     content: "!"; position: absolute; top: -7px; right: -4px; width: 18px; height: 18px; border-radius: 50%;
     background: #d97706; color: #fff; font-size: .75rem; font-weight: 800; line-height: 18px; text-align: center; pointer-events: none;
@@ -97,12 +129,12 @@ header h1 .mob { white-space: nowrap; color: var(--cor); }
 .prazo h2 { margin: 0 0 6px 2px; font-size: .95rem; font-weight: 700; color: var(--suave); }
 .prazos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .prazos button {
-    min-height: 62px; padding: 4px 2px; border: 2px solid var(--borda); border-radius: 14px; background: #f8fafc; color: var(--texto);
+    min-height: 62px; padding: 4px 2px; border: 2px solid var(--borda); border-radius: 14px; background: var(--campo); color: var(--texto);
     font: inherit; cursor: pointer; line-height: 1.1;
 }
 .prazos button b { display: block; font-size: 1.7rem; font-weight: 800; }
 .prazos button small { display: block; font-size: .78rem; font-weight: 700; opacity: .85; }
-.prazos button[aria-checked="true"] { border-color: var(--cor); background: #fff; color: var(--cor); box-shadow: 0 0 0 3px var(--cor-clara); }
+.prazos button[aria-checked="true"] { border-color: var(--cor-txt); background: var(--sup); color: var(--cor-txt); box-shadow: 0 0 0 3px var(--cor-clara); }
 .det { margin-top: 14px; border-top: 1px dashed var(--borda); }
 .det summary {
     display: flex; align-items: center; gap: 8px; min-height: 50px; cursor: pointer; list-style: none;
@@ -110,63 +142,63 @@ header h1 .mob { white-space: nowrap; color: var(--cor); }
 }
 .det summary::-webkit-details-marker { display: none; }
 .det .sum-t { flex: 0 0 auto; }
-.det .sum-v { flex: 1 1 auto; text-align: right; font-weight: 800; color: var(--cor); font-size: 1rem; }
+.det .sum-v { flex: 1 1 auto; text-align: right; font-weight: 800; color: var(--cor-txt); font-size: 1rem; }
 .det .seta { flex: 0 0 auto; transition: transform .2s; }
 .det[open] .seta { transform: rotate(180deg); }
 .selrow { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--borda); }
 .sel { position: relative; min-width: 0; }
 .dd {
     position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 62px;
-    margin: 0; padding: 6px 12px 6px 14px; border: 2px solid var(--borda); border-radius: 14px; background: #f8fafc;
+    margin: 0; padding: 6px 12px 6px 14px; border: 2px solid var(--borda); border-radius: 14px; background: var(--campo);
     font: inherit; text-align: left; cursor: pointer; color: var(--texto);
 }
 .dd .l { font-size: .78rem; font-weight: 700; color: var(--suave); line-height: 1.2; }
 .dd .vrow { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .dd .v { font-size: 1.2rem; font-weight: 800; line-height: 1.25; white-space: nowrap; }
-.dd .p { font-size: 1.05rem; font-weight: 800; color: var(--cor); white-space: nowrap; }
+.dd .p { font-size: 1.05rem; font-weight: 800; color: var(--cor-txt); white-space: nowrap; }
 .dd .seta { position: absolute; right: 10px; top: 7px; font-size: .85rem; color: var(--suave); }
-.sel.aberto .dd { border-color: var(--cor); background: #fff; box-shadow: 0 0 0 4px var(--cor-clara); }
+.sel.aberto .dd { border-color: var(--cor-txt); background: var(--sup); box-shadow: 0 0 0 4px var(--cor-clara); }
 .menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; width: max-content; min-width: 100%; max-width: calc(100vw - 28px); z-index: 30; box-shadow: 0 12px 32px rgba(15,23,42,.3); }
 .sel.aberto .menu { display: block; }
 .sel + .sel .menu { left: auto; right: 0; }
-.lista { border: 2px solid var(--borda); border-radius: 14px; overflow: hidden; background: #fff; }
+.lista { border: 2px solid var(--borda); border-radius: 14px; overflow: hidden; background: var(--sup); }
 .item {
     display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; margin: 0; padding: 0 14px;
-    border: 0; border-top: 1px solid var(--borda); background: #fff; color: var(--texto);
+    border: 0; border-top: 1px solid var(--borda); background: var(--sup); color: var(--texto);
     font: inherit; font-size: 1.05rem; font-weight: 700; text-align: left; cursor: pointer;
 }
 .item:first-child { border-top: 0; }
 .item::before {
-    content: ""; flex: 0 0 auto; width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 50%; background: #fff;
+    content: ""; flex: 0 0 auto; width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 50%; background: var(--sup);
 }
-.item[aria-pressed="true"] { background: var(--cor-clara); color: var(--cor); }
-.item[aria-pressed="true"]::before { border-color: var(--cor); background: radial-gradient(circle, var(--cor) 0 45%, #fff 50%); }
+.item[aria-pressed="true"] { background: var(--cor-clara); color: var(--cor-txt); }
+.item[aria-pressed="true"]::before { border-color: var(--cor-txt); background: radial-gradient(circle, var(--cor) 0 45%, var(--sup) 50%); }
 .item .dir { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--suave); }
-.item[aria-pressed="true"] .dir { color: var(--cor); }
+.item[aria-pressed="true"] .dir { color: var(--cor-txt); }
 .item .dir input {
     width: 76px; height: 38px; padding: 0 6px; border: 2px solid var(--borda); border-radius: 10px; text-align: center;
-    font: inherit; font-size: 1.05rem; font-weight: 800; color: var(--texto); background: #f8fafc; outline: none;
+    font: inherit; font-size: 1.05rem; font-weight: 800; color: var(--texto); background: var(--campo); outline: none;
 }
-.item .dir input.erro { border-color: #dc2626; background: #fef2f2; }
-.item .dir input:focus { border-color: var(--cor); box-shadow: 0 0 0 3px var(--cor-clara); }
+.item .dir input.erro { border-color: #dc2626; background: var(--erro-f); }
+.item .dir input:focus { border-color: var(--cor-txt); box-shadow: 0 0 0 3px var(--cor-clara); }
 .opcoes { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--borda); }
 .opcoes h2 { margin: 0 0 8px; font-size: .95rem; font-weight: 700; color: var(--suave); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chip {
-    min-height: 46px; padding: 0 16px; border: 2px solid var(--borda); border-radius: 999px; background: #fff;
+    min-height: 46px; padding: 0 16px; border: 2px solid var(--borda); border-radius: 999px; background: var(--sup);
     font: inherit; font-size: 1rem; font-weight: 700; color: var(--texto); cursor: pointer;
 }
-.chip[aria-pressed="true"] { border-color: var(--cor); background: var(--cor-clara); color: var(--cor); }
+.chip[aria-pressed="true"] { border-color: var(--cor-txt); background: var(--cor-clara); color: var(--cor-txt); }
 .ret-campo { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--suave); }
 .ret-campo input {
     width: 84px; height: 46px; padding: 0 8px; border: 2px solid var(--borda); border-radius: 12px; text-align: center;
-    font: inherit; font-size: 1.15rem; font-weight: 800; color: var(--texto); background: #f8fafc; outline: none;
+    font: inherit; font-size: 1.15rem; font-weight: 800; color: var(--texto); background: var(--campo); outline: none;
 }
-.ret-campo input:focus { border-color: var(--cor); box-shadow: 0 0 0 4px var(--cor-clara); }
+.ret-campo input:focus { border-color: var(--cor-txt); box-shadow: 0 0 0 4px var(--cor-clara); }
 .so-tanb, .so-comp { display: none; }
 body[data-tipo="tanb"] .so-tanb, body[data-tipo="compound"] .so-comp { display: block; }
 
-.aviso { margin: 12px 2px 0; font-size: .95rem; font-weight: 600; color: #b91c1c; }
+.aviso { margin: 12px 2px 0; font-size: .95rem; font-weight: 600; color: var(--erro-t); }
 .aviso[hidden] { display: none; }
 
 /* Resultados */
@@ -176,10 +208,10 @@ body[data-tipo="tanb"] .so-tanb, body[data-tipo="compound"] .so-comp { display: 
 .hero.sm { font-size: clamp(1.7rem, 9vw, 2.4rem); }
 .grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .bloco { background: rgba(255,255,255,.14); border-radius: 14px; padding: 10px 12px; min-width: 0; }
-.bloco.largo { grid-column: 1 / -1; background: #fff; color: var(--texto); }
+.bloco.largo { grid-column: 1 / -1; background: var(--sup); color: var(--texto); }
 .bloco.largo .rotulo { color: var(--suave); opacity: 1; }
 .bloco .valor { margin-top: 2px; font-size: 1.55rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bloco.largo .valor { font-size: 2rem; color: var(--cor); }
+.bloco.largo .valor { font-size: 2rem; color: var(--cor-txt); }
 .valor.sm { font-size: 1.15rem !important; }
 .vazio { opacity: .55; }
 
@@ -191,8 +223,8 @@ body[data-tipo="tanb"] .so-tanb, body[data-tipo="compound"] .so-comp { display: 
 .limpar:active { background: #b91c1c; transform: scale(.97); }
 .nota { margin: 10px 4px 0; font-size: .7rem; line-height: 1.35; color: var(--suave); text-align: center; }
 /* Valores de exemplo discretos */
-input::placeholder { color: #d3dbe6; font-weight: 600; opacity: 1; }
-.dt input[type="date"]:not(.tem) { color: #d3dbe6; }
+input::placeholder { color: var(--exemplo); font-weight: 600; opacity: 1; }
+.dt input[type="date"]:not(.tem) { color: var(--exemplo); }
 
 /* Guia visual: indica onde começar / o que falta preencher */
 @keyframes pulsa {
@@ -200,8 +232,8 @@ input::placeholder { color: #d3dbe6; font-weight: 600; opacity: 1; }
     50%      { box-shadow: 0 0 0 7px var(--cor-clara); }
 }
 @keyframes salta { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-.campo.guia input, .prazos.guia button { border-color: var(--cor); background: var(--cor-clara); animation: pulsa 1.6s ease-in-out infinite; }
-.prazos.guia button[aria-checked="true"] { background: #fff; }
+.campo.guia input, .prazos.guia button { border-color: var(--cor-txt); background: var(--cor-clara); animation: pulsa 1.6s ease-in-out infinite; }
+.prazos.guia button[aria-checked="true"] { background: var(--sup); }
 .campo { position: relative; }
 .comece {
     position: absolute; top: -1px; right: 0; display: none; padding: 2px 9px; border-radius: 999px;
@@ -215,12 +247,12 @@ input::placeholder { color: #d3dbe6; font-weight: 600; opacity: 1; }
 .appmenu { position: relative; flex: 0 0 auto; }
 .burger {
     display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0;
-    border: 2px solid var(--borda); border-radius: 14px; background: #fff; color: var(--texto); cursor: pointer;
+    border: 2px solid var(--borda); border-radius: 14px; background: var(--sup); color: var(--texto); cursor: pointer;
 }
-.burger[aria-expanded="true"] { border-color: var(--cor); background: var(--cor-clara); color: var(--cor); }
+.burger[aria-expanded="true"] { border-color: var(--cor-txt); background: var(--cor-clara); color: var(--cor-txt); }
 .appmenu-lista {
     position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: 290px; max-width: calc(100vw - 28px); padding: 6px;
-    background: #fff; border: 2px solid var(--borda); border-radius: 16px; box-shadow: 0 14px 34px rgba(15,23,42,.3);
+    background: var(--sup); border: 2px solid var(--borda); border-radius: 16px; box-shadow: 0 14px 34px rgba(15,23,42,.3);
 }
 .appmenu-lista[hidden] { display: none; }
 .am-item {
@@ -231,12 +263,19 @@ input::placeholder { color: #d3dbe6; font-weight: 600; opacity: 1; }
 .am-item[hidden], .am-ajuda[hidden], .am-sep[hidden] { display: none; }
 .apoio { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); }
 .apoio.ativo { display: flex; }
-.apoio-c { position: relative; width: 100%; max-width: 420px; padding: 26px 20px 20px; background: #fff; border-radius: 16px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,.15), 0 10px 10px -5px rgba(0,0,0,.05); }
+.apoio-c { position: relative; width: 100%; max-width: 420px; padding: 26px 20px 20px; background: var(--sup); border-radius: 16px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,.15), 0 10px 10px -5px rgba(0,0,0,.05); }
 .apoio-c h3 { margin: 0 0 12px; padding-bottom: 8px; font-size: 1.2rem; color: var(--azul); border-bottom: 2px solid var(--azul); }
+.sobre-c { max-height: 90vh; overflow-y: auto; text-align: left; }
+.sobre-c p { margin-bottom: 12px; }
+.aj { border: 1px solid var(--borda); border-radius: 10px; margin-top: 10px; padding: 0 14px; background: var(--campo); }
+.aj summary { min-height: 48px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--texto); }
+.aj ul { margin: 0 0 12px; padding-left: 18px; font-size: .9rem; line-height: 1.55; color: var(--suave); }
+button.apoio-op { width: 100%; font-family: inherit; cursor: pointer; }
 .apoio-c p { margin: 0 0 18px; font-size: .95rem; line-height: 1.6; color: var(--suave); }
 .apoio-x { position: absolute; top: 6px; right: 10px; padding: 6px 10px; border: 0; background: none; font: inherit; font-size: 26px; line-height: 1; color: #94a3b8; cursor: pointer; }
-.apoio-op { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #1e293b; text-align: left; text-decoration: none; font-size: 14px; font-weight: 600; }
+.apoio-op { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: var(--campo); color: #1e293b; text-align: left; text-decoration: none; font-size: 14px; font-weight: 600; }
 .apoio-op i { width: 38px; height: 38px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: #e0e7ff; font-style: normal; font-size: 1.15rem; }
+.apoio-op + .apoio-op { margin-top: 10px; }
 .apoio-op span { display: flex; flex-direction: column; gap: 2px; }
 .apoio-op small { font-size: 12px; font-weight: 500; color: #64748b; }
 .apoio-op:hover { background: var(--azul); border-color: var(--azul); color: #fff; }
@@ -247,10 +286,10 @@ input::placeholder { color: #d3dbe6; font-weight: 600; opacity: 1; }
 .am-sep { height: 1px; margin: 6px 4px; background: var(--borda); }
 .am-logout {
     display: flex; align-items: center; gap: 12px; width: calc(100% - 4px); min-height: 40px; margin: 2px 2px 0; padding: 0 12px;
-    border: 1.5px solid #fca5a5; border-radius: 10px; background: #fef2f2; color: #dc2626; cursor: pointer;
+    border: 1.5px solid #fca5a5; border-radius: 10px; background: var(--erro-f); color: #dc2626; cursor: pointer;
     font: inherit; font-size: 1.05rem; font-weight: 400; text-align: left;
 }
-.am-logout:active { background: #fee2e2; }
+.am-logout:active { background: var(--erro-a); }
 .am-rodape { margin: 8px 0 0; padding: 10px 12px 6px; border-top: 1px solid var(--borda); font-size: .74rem; line-height: 1.5; color: var(--suave); }
 .am-rodape p { margin: 0; white-space: nowrap; }
 .am-rodape .am-upd { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; white-space: nowrap; cursor: default; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -263,17 +302,36 @@ input::placeholder { color: #d3dbe6; font-weight: 600; opacity: 1; }
 .saida-c p { margin: 0 0 20px; color: var(--suave); line-height: 1.45; }
 .saida-b, .saida-v { display: block; width: 100%; min-height: 52px; margin-top: 10px; border-radius: 14px; font: inherit; font-size: 1.05rem; font-weight: 800; text-decoration: none; cursor: pointer; }
 .saida-b { background: var(--cor); color: #fff; border: 0; line-height: 52px; }
-.saida-v { background: #fff; color: var(--texto); border: 2px solid var(--borda); line-height: 48px; }
+.saida-v { background: var(--sup); color: var(--texto); border: 2px solid var(--borda); line-height: 48px; }
 .am-ajuda[hidden] { display: none; }
-.am-item:active { background: var(--cor-clara); color: var(--cor); }
+.am-item:active { background: var(--cor-clara); color: var(--cor-txt); }
 .am-item, .am-logout { transition: background .15s, box-shadow .15s; }
 @media (hover: hover) and (pointer: fine) {
-    .am-item:hover { background: #f1f5f9; box-shadow: 0 3px 10px rgba(15,23,42,.18); }
-    .am-logout:hover { background: #fee2e2; box-shadow: 0 3px 10px rgba(220,38,38,.25); }
+    .am-item:hover { background: var(--hover); box-shadow: 0 3px 10px rgba(15,23,42,.18); }
+    .am-logout:hover { background: var(--erro-a); box-shadow: 0 3px 10px rgba(220,38,38,.25); }
 }
 .am-item svg { flex: 0 0 auto; color: var(--suave); }
 button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 
+/* Tema escuro */
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+    --texto: #f1f5f9; --suave: #94a3b8; --borda: #334155; --fundo: #0b1120;
+    --sup: #1e293b; --campo: #162033; --hover: #334155; --trilho: #172033; --exemplo: #475569;
+    --aviso-f: #2b2111; --aviso-h: #4a3410; --erro-f: #331a1f; --erro-a: #4c1d24; --erro-t: #fca5a5;
+}
+:root[data-tema="escuro"] body { --cor-txt: #93c5fd; --cor-clara: #1e3a5f; }
+:root[data-tema="escuro"] body[data-tipo="compound"] { --cor-txt: #6ee7b7; --cor-clara: #134e3a; }
+:root[data-tema="escuro"] .apoio-c h3 { color: var(--cor-txt); border-color: var(--cor-txt); }
+:root[data-tema="escuro"] .apoio-op { background: var(--campo); border-color: var(--borda); color: var(--texto); }
+:root[data-tema="escuro"] .apoio-op:hover { background: var(--azul); color: #fff; }
+:root[data-tema="escuro"] .apoio-op small { color: var(--suave); }
+:root[data-tema="escuro"] .apoio-op:hover small { color: #dbeafe; }
+/* Escolha do tema no menu */
+.am-tema { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 2px 6px 4px; padding: 4px; background: var(--trilho); border-radius: 12px; }
+.am-tema[hidden] { display: none; }
+.am-tema button { min-height: 36px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--texto); font: inherit; font-size: .85rem; cursor: pointer; }
+.am-tema button[aria-pressed="true"] { background: var(--cor); color: #fff; font-weight: 700; }
 /* ===== Área de controlo (oculta: 3 toques na data de atualização do menu + senha) ===== */
 #painelDonoOverlay { position: fixed; inset: 0; z-index: 99997; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 12px; }
 #painelDonoOverlay > div { width: 100%; max-width: 480px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; background: #f8fafc; color: #0f172a; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
@@ -303,7 +361,7 @@ button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 /* Cabeçalho compacto: título numa só linha */
 header { gap: 8px; }
 header h1 { white-space: nowrap; font-size: clamp(.8rem, 4vw, 1.15rem); }
-header .mob { white-space: nowrap; color: var(--cor); font-weight: 800; }
+header .mob { white-space: nowrap; color: var(--cor-txt); font-weight: 800; }
 header .burger { width: 42px; height: 42px; }
 header .logo { width: 34px; height: 34px; }
 header .limpar { min-height: 36px; padding: 0 11px; gap: 0; font-size: .85rem; }
@@ -328,10 +386,32 @@ header .limpar svg { display: none; }
             <nav class="appmenu-lista" id="appmenu-lista" aria-label="Menu da aplicação" hidden>
                 <!-- FUTURO: acrescentar aqui, como novos botões «am-item», Sobre, Contacto, «O que é TANB e juros compostos»
                      e as ligações exigidas pelo AdSense (por exemplo Política de Privacidade e gestão de consentimento). -->
+                <button type="button" class="am-item" id="m-tema" aria-expanded="false" aria-controls="m-tema-op">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#facc15"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
+                    <span>Tema</span>
+                </button>
+                <div class="am-tema" id="m-tema-op" role="group" aria-label="Tema" hidden>
+                    <button type="button" data-escolha-tema="auto" aria-pressed="true">Auto</button>
+                    <button type="button" data-escolha-tema="claro" aria-pressed="false">Claro</button>
+                    <button type="button" data-escolha-tema="escuro" aria-pressed="false">Escuro</button>
+                </div>
                 <div class="am-sep"></div>
                 <button type="button" class="am-item" id="m-apoiar">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#fb923c"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>
                     <span>Apoiar o Projeto</span>
+                </button>
+                <div class="am-sep"></div>
+                <button type="button" class="am-item" id="m-sugestoes">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#fbbf24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+                    <span>Sugestões e problemas</span>
+                </button>
+                <button type="button" class="am-item" id="m-ajudar">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#60a5fa"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.700-2.500 2-2.500 3.500M12 17h.01"/></svg>
+                    <span>Ajuda</span>
+                </button>
+                <button type="button" class="am-item" id="m-sobre">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#38bdf8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                    <span>Sobre</span>
                 </button>
                 <div class="am-sep"></div>
                 <button type="button" class="am-item" id="m-partilhar">
@@ -364,7 +444,7 @@ header .limpar svg { display: none; }
             <h1>Calculadora de Juros</h1>
             <p>Depósitos a prazo <span class="mob">(Mobile)</span></p>
         </div>
-        <button type="button" class="limpar" id="limpar" aria-label="Limpar valores" title="Limpar valores">
+        <button type="button" class="limpar" id="limpar" aria-label="Limpar valores" title="Limpar valores" style="visibility:hidden">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
             <span>Limpar</span>
         </button>
@@ -483,6 +563,72 @@ header .limpar svg { display: none; }
             <i aria-hidden="true">💙</i>
             <span><strong>Contribuir no PayPal</strong><small>Abre noutro separador</small></span>
         </a>
+        <a class="apoio-op" id="apoio-rv" href="https://revolut.me/gard3n" target="_blank" rel="noopener noreferrer">
+            <i aria-hidden="true">💜</i>
+            <span><strong>Contribuir no Revolut</strong><small>Abre noutro separador</small></span>
+        </a>
+    </div>
+</div>
+
+<div class="apoio" id="sobre" role="dialog" aria-modal="true" aria-labelledby="sobre-t">
+    <div class="apoio-c sobre-c">
+        <button type="button" class="apoio-x" id="sobre-x" aria-label="Fechar">&times;</button>
+        <h3 id="sobre-t">Sobre</h3>
+        <p>A <strong>Calculadora de Juros</strong> ajuda a estimar quanto pode render um depósito a prazo, de forma rápida e no telemóvel.</p>
+        <p>Indique o montante, a taxa anual e o prazo, e veja o montante final, os juros brutos, a retenção e os juros líquidos.</p>
+        <p><strong>TANB:</strong> juros simples, calculados sobre o montante inicial.<br><strong>Compostos:</strong> juros sobre juros, com capitalização diária, mensal ou anual.</p>
+        <p>Os valores que escreve não ficam guardados depois de fechar a calculadora.</p>
+        <p>Os resultados são indicativos e não substituem a informação do seu banco.</p>
+        <p>Criei esta calculadora para comparar depósitos sem fazer contas à mão.<br><strong>Helder Jardim Fernandes</strong></p>
+    </div>
+</div>
+
+<div class="apoio" id="sugestoes" role="dialog" aria-modal="true" aria-labelledby="sugestoes-t">
+    <div class="apoio-c">
+        <button type="button" class="apoio-x" id="sugestoes-x" aria-label="Fechar">&times;</button>
+        <h3 id="sugestoes-t">💬 Sugestões e problemas</h3>
+        <button type="button" class="apoio-op" id="sug-ideia">
+            <i aria-hidden="true">💡</i>
+            <span><strong>Sugestões</strong><small>Ideias para melhorar a calculadora</small></span>
+        </button>
+        <button type="button" class="apoio-op" id="sug-erro">
+            <i aria-hidden="true">🐛</i>
+            <span><strong>Reportar Problema</strong><small>Algo não funciona como esperado</small></span>
+        </button>
+    </div>
+</div>
+
+<div class="apoio" id="ajuda" role="dialog" aria-modal="true" aria-labelledby="ajuda-t">
+    <div class="apoio-c sobre-c">
+        <button type="button" class="apoio-x" id="ajuda-x" aria-label="Fechar">&times;</button>
+        <h3 id="ajuda-t">❓ Ajuda</h3>
+        <details class="aj">
+            <summary><span aria-hidden="true">📖</span> Como usar a calculadora</summary>
+            <ul>
+                <li>Escolha <strong>TANB</strong> (juros simples) ou <strong>Compostos</strong> (juros sobre juros).</li>
+                <li>Preencha o <strong>Montante</strong>, a <strong>Taxa anual</strong> e os <strong>Dias</strong>. Também pode tocar num prazo (1, 3 ou 6 meses, ou 1 ano) ou indicar as datas de início e de fim.</li>
+                <li>Em <strong>Retenção</strong>, escolha Continente, Ilhas ou outra taxa.</li>
+                <li>Em TANB, escolha a <strong>Base</strong> (360 ou 365 dias). Em Compostos, escolha a <strong>Capitalização</strong> (diária, mensal ou anual).</li>
+                <li>Os resultados aparecem logo: montante final, juros líquidos, taxa líquida anual efetiva, líquido por dia, juros brutos e retenção.</li>
+                <li>O botão <strong>Limpar</strong> apaga o montante, a taxa, os dias e as datas.</li>
+            </ul>
+        </details>
+        <details class="aj">
+            <summary><span aria-hidden="true">📊</span> O que é a TANB?</summary>
+            <p>A <strong>TANB (Taxa Anual Nominal Bruta)</strong> é a taxa de juro anual de referência, antes de qualquer imposto.</p>
+            <p>É «nominal» porque não considera o reinvestimento dos juros, e «bruta» porque não inclui a retenção do imposto.</p>
+        </details>
+        <details class="aj">
+            <summary><span aria-hidden="true">📈</span> O que são juros compostos?</summary>
+            <p>É o efeito conhecido como <strong>«juros sobre juros»</strong>.</p>
+            <p>Os juros de cada período são somados ao capital e passam também a render nos períodos seguintes. Na calculadora, o imposto é descontado em cada período e reinveste-se o ganho líquido.</p>
+        </details>
+        <details class="aj">
+            <summary><span aria-hidden="true">🧾</span> O que é a retenção na fonte?</summary>
+            <p>É a parte dos juros que o banco desconta para o Estado (IRS) quando os paga.</p>
+            <p>Para particulares: <strong>Portugal Continental <span id="aj-cont">28</span> %</strong>; <strong>Açores e Madeira <span id="aj-ilhas">19,6</span> %</strong>, conforme o domicílio fiscal.</p>
+            <p>Informação geral. Confirme o seu caso junto do banco.</p>
+        </details>
     </div>
 </div>
 
@@ -999,6 +1145,9 @@ obterDataAutomatica();
         });
         atualizarGuia(m, t, d);
         marcarVazios();
+        /* O botão Limpar só aparece quando há algum campo preenchido */
+        var preenchido = ['montante', 'taxa', 'dias', 'd-ini', 'd-fim'].some(function (id) { return $(id).value !== ''; });
+        $('limpar').style.visibility = preenchido ? 'visible' : 'hidden';
         guardar();
     }
 
@@ -1255,9 +1404,17 @@ obterDataAutomatica();
         sincronizar(); atualizar();
     };
 
+    $('m-tema').addEventListener('click', function () {
+        var abrir = $('m-tema-op').hidden;
+        $('m-tema-op').hidden = !abrir;
+        this.setAttribute('aria-expanded', String(abrir));
+    });
+
     /* Menu de três linhas */
     function fecharMenuApp() {
         $('appmenu-lista').hidden = true;
+        $('m-tema-op').hidden = true;
+        $('m-tema').setAttribute('aria-expanded', 'false');
         $('burger').setAttribute('aria-expanded', 'false');
     }
     $('burger').addEventListener('click', function (e) {
@@ -1300,7 +1457,7 @@ obterDataAutomatica();
     $('m-atualizar').addEventListener('click', function () { fecharMenuApp(); atualizarApp(); });
     /* Logout: tenta fechar a janela/app. Se o navegador não deixar, mostra o ecrã de despedida */
     $('saida-home').href = URL_INICIO;
-    /* Apoiar o Projeto: janela igual à do simulador (ligação PayPal) */
+    /* Apoiar o Projeto: janela igual à do simulador (ligações PayPal e Revolut) */
     var focoApoio = null;
     function abrirApoio() { focoApoio = document.activeElement; $('apoio').classList.add('ativo'); $('apoio-x').focus(); }
     function fecharApoio() {
@@ -1311,8 +1468,36 @@ obterDataAutomatica();
     $('m-apoiar').addEventListener('click', function () { fecharMenuApp(); abrirApoio(); });
     $('apoio-x').addEventListener('click', fecharApoio);
     $('apoio-pp').addEventListener('click', fecharApoio);
+    $('apoio-rv').addEventListener('click', fecharApoio);
     $('apoio').addEventListener('click', function (e) { if (e.target === $('apoio')) fecharApoio(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('apoio').classList.contains('ativo')) fecharApoio(); });
+    /* Sugestões e problemas; Ajuda */
+    function fecharJanela(id) { $(id).classList.remove('ativo'); $('burger').focus(); }
+    [['m-sugestoes', 'sugestoes'], ['m-ajudar', 'ajuda']].forEach(function (p) {
+        var id = p[1];
+        $(p[0]).addEventListener('click', function () {
+            fecharMenuApp();
+            $('aj-cont').textContent = pctTxt(RETENCAO_DEFEITO);
+            $('aj-ilhas').textContent = pctTxt(RETENCAO_ILHAS);
+            $(id).classList.add('ativo'); $(id + '-x').focus();
+        });
+        $(id + '-x').addEventListener('click', function () { fecharJanela(id); });
+        $(id).addEventListener('click', function (e) { if (e.target === $(id)) fecharJanela(id); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $(id).classList.contains('ativo')) fecharJanela(id); });
+    });
+    [['sug-ideia', 'Sugestões'], ['sug-erro', 'Reportar Problema']].forEach(function (p) {
+        $(p[0]).addEventListener('click', function () {
+            fecharJanela('sugestoes');
+            location.href = 'mailto:jardimhelder@hotmail.com?subject=' + encodeURIComponent('Calculadora de Juros - [' + p[1] + ']') +
+                '&body=' + encodeURIComponent('Olá,\n\nRelativamente à opção «' + p[1] + '»:\n\n');
+        });
+    });
+    /* Sobre */
+    function fecharSobre() { $('sobre').classList.remove('ativo'); $('burger').focus(); }
+    $('m-sobre').addEventListener('click', function () { fecharMenuApp(); $('sobre').classList.add('ativo'); $('sobre-x').focus(); });
+    $('sobre-x').addEventListener('click', fecharSobre);
+    $('sobre').addEventListener('click', function (e) { if (e.target === $('sobre')) fecharSobre(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('sobre').classList.contains('ativo')) fecharSobre(); });
     $('m-sair').addEventListener('click', function () {
         fecharMenuApp();
         try { window.close(); } catch (x) { /* ignora */ }
