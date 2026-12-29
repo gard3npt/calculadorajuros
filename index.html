@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#1e40af">
 <title>Calculadora de Juros (Mobile)</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="favicon-64.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calc. Juros">
@@ -32,6 +32,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 header h1 { margin: 0; font-size: 1.15rem; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
 header p { margin: 2px 0 0; font-size: .8rem; color: var(--suave); }
 header .tit { flex: 1 1 auto; min-width: 0; }
+header .logo { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; }
 header h1 .mob { white-space: nowrap; color: var(--cor); }
 
 /* Escolha TANB / Juros compostos */
@@ -218,7 +219,7 @@ input::placeholder { color: #d3dbe6; font-weight: 600; opacity: 1; }
 }
 .burger[aria-expanded="true"] { border-color: var(--cor); background: var(--cor-clara); color: var(--cor); }
 .appmenu-lista {
-    position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; width: 290px; max-width: calc(100vw - 28px); padding: 6px;
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: 290px; max-width: calc(100vw - 28px); padding: 6px;
     background: #fff; border: 2px solid var(--borda); border-radius: 16px; box-shadow: 0 14px 34px rgba(15,23,42,.3);
 }
 .appmenu-lista[hidden] { display: none; }
@@ -299,6 +300,15 @@ button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .pd-head .pd-modo button { width: 32px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: rgba(255,255,255,.14); color: #e2e8f0; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; line-height: 1; }
 .pd-head .pd-modo button.on { background: #2563eb; color: #fff; cursor: default; }
 .pd-nota { margin: 3px 4px 0; font-size: 12px; color: #64748b; line-height: 1.35; }
+/* Cabeçalho compacto: título numa só linha */
+header { gap: 8px; }
+header h1 { white-space: nowrap; font-size: clamp(.8rem, 4vw, 1.15rem); }
+header .mob { white-space: nowrap; color: var(--cor); font-weight: 800; }
+header .burger { width: 42px; height: 42px; }
+header .logo { width: 34px; height: 34px; }
+header .limpar { min-height: 36px; padding: 0 11px; gap: 0; font-size: .85rem; }
+header .limpar svg { display: none; }
+@media (max-width: 340px) { header h1 { font-size: .7rem; } }
 </style>
 <style id="menu-letras">
 /* Menu de três linhas: mesmo tipo e tamanho de letra nos 5 sites */
@@ -311,14 +321,6 @@ button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 <body data-tipo="tanb">
 <main class="app">
     <header>
-        <div class="tit">
-            <h1>Calculadora de Juros <span class="mob">(Mobile)</span></h1>
-            <p>Depósitos a prazo</p>
-        </div>
-        <button type="button" class="limpar" id="limpar" aria-label="Limpar valores" title="Limpar valores">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-            <span>Limpar</span>
-        </button>
         <div class="appmenu" id="appmenu">
             <button type="button" class="burger" id="burger" aria-haspopup="true" aria-expanded="false" aria-controls="appmenu-lista" aria-label="Menu" title="Menu">
                 <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -357,6 +359,15 @@ button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
                 </div>
             </nav>
         </div>
+        <img class="logo" src="icons/favicon-64.png" alt="" width="40" height="40">
+        <div class="tit">
+            <h1>Calculadora de Juros</h1>
+            <p>Depósitos a prazo <span class="mob">(Mobile)</span></p>
+        </div>
+        <button type="button" class="limpar" id="limpar" aria-label="Limpar valores" title="Limpar valores">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            <span>Limpar</span>
+        </button>
     </header>
 
     <div class="seg" role="radiogroup" aria-label="Tipo de juros">
@@ -487,7 +498,7 @@ button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 <script>
 /* ===== Valores que o dono pode alterar na Área de controlo (modo 2) ===== */
 /* Data da última atualização (AAAA-MM-DD): é só a data de reserva; a data mostrada é automática */
-let ULTIMA_ATUALIZACAO = '2026-11-22';
+let ULTIMA_ATUALIZACAO = '2026-12-29';
 // Normalmente false (data automática). Fica true só nas atualizações em que se escreveu uma data à mão na área de controlo.
 let DATA_MANUAL = false;
 /* A data é automática: vem da data de modificação do index.html no servidor (cabeçalho Last-Modified).
